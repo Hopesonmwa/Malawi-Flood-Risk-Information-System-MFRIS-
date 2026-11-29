@@ -1,0 +1,6 @@
+{
+  "name": "Malawi Flood Risk Information System (MFRIS)",
+  "description": "Interactive GIS flood susceptibility assessment and spatial risk visualization for Likoma and Chizumulu Islands in Likoma District, Malawi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
