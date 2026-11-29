@@ -8,7 +8,26 @@ import './App.css'
 
 function App() {
   const [page, setPage] = useState('home')
-  const [selectedLocation, setSelectedLocation] = useState(DISTRICT_LOCATIONS[0])
+  const [selectedLocation, setSelectedLocation] = useState({
+    ...DISTRICT_LOCATIONS[0],
+    source: 'sample',
+  })
+  const [assessmentId, setAssessmentId] = useState(null)
+
+  function handleSelectLocation(location) {
+    setSelectedLocation(location)
+    setAssessmentId(null)
+  }
+
+  function handleOpenAssessment() {
+    setAssessmentId(null)
+    setPage('assessment')
+  }
+
+  function handleViewAssessment(id) {
+    setAssessmentId(id)
+    setPage('assessment')
+  }
 
   return (
     <div className="app-shell">
@@ -17,18 +36,27 @@ function App() {
         {page === 'home' && (
           <Home
             selectedLocation={selectedLocation}
-            onSelectLocation={setSelectedLocation}
-            onOpenAssessment={() => setPage('assessment')}
+            onSelectLocation={handleSelectLocation}
+            onOpenAssessment={handleOpenAssessment}
           />
         )}
         {page === 'assessment' && (
-          <Assessment location={selectedLocation} />
+          <Assessment
+            key={assessmentId ?? `new-${selectedLocation.id}`}
+            location={selectedLocation}
+            assessmentId={assessmentId}
+          />
         )}
-        {page === 'history' && <History />}
+        {page === 'history' && (
+          <History
+            onViewAssessment={handleViewAssessment}
+            onGoToSearch={() => setPage('home')}
+          />
+        )}
       </main>
       <footer className="app-footer">
         <span>MFRIS · Likoma District</span>
-        <span>Assessment data is unavailable until the GIS service is connected.</span>
+        <span>Assessment scores and zones are returned by the configured MFRIS API.</span>
       </footer>
     </div>
   )

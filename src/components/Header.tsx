@@ -1,5 +1,4 @@
 import React from 'react';
-import { Waves } from 'lucide-react';
 import { AppPage } from '../types/mfris';
 
 interface HeaderProps {
@@ -28,9 +27,11 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => onNavigate('search')}
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878B5] rounded-lg py-1"
         >
-          <span className="w-8 h-8 rounded-lg bg-[#DCEEFF] text-[#2878B5] flex items-center justify-center shrink-0">
-            <Waves className="w-4.5 h-4.5" aria-hidden="true" />
-          </span>
+          <img
+            src="/flood-detection-logo.png"
+            alt=""
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <span className="font-display text-lg font-bold tracking-tight text-[#263445]">
             MFRIS
           </span>

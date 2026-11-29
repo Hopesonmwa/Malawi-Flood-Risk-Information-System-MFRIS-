@@ -12,4 +12,11 @@ export const DISTRICT_LOCATIONS = [
     island: 'Chizumulu Island',
     approximateCoordinates: [-12.03, 34.63],
   },
+  { id: 'sample-mbamba', name: 'Mbamba', island: 'Likoma Island' },
+  { id: 'sample-chipyela', name: 'Chipyela', island: 'Likoma Island' },
+  { id: 'sample-ulisa', name: 'Ulisa', island: 'Likoma Island' },
+  { id: 'sample-same', name: 'Same', island: 'Chizumulu Island' },
+  { id: 'sample-mchenga', name: 'Mchenga', island: 'Chizumulu Island' },
+  { id: 'sample-nkhwazi', name: 'Nkhwazi', island: 'Likoma Island' },
+  { id: 'sample-yofu', name: 'Yofu', island: 'Likoma Island' },
 ]

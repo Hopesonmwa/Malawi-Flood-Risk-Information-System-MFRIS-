@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, MapPin, Search, Waves, X } from 'lucide-react';
 import { OverviewLeafletMap } from '../components/OverviewLeafletMap';
 import { SUSCEPTIBILITY_META } from '../data/likomaData';
@@ -32,6 +32,31 @@ export const LocationSearchPage: React.FC<LocationSearchPageProps> = ({
       return matchesIsland && matchesQuery;
     });
   }, [settlements, query, islandFilter]);
+
+  useEffect(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return;
+
+    const exactMatch = filteredSettlements.find(
+      (settlement) => settlement.name.toLowerCase() === q
+    );
+    const onlyMatch =
+      filteredSettlements.length === 1 ? filteredSettlements[0] : null;
+    const match = exactMatch ?? onlyMatch;
+    if (!match) return;
+
+    const timer = setTimeout(() => {
+      onSelectSettlement(match);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [filteredSettlements, query, onSelectSettlement]);
+
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter' || filteredSettlements.length === 0) return;
+
+    event.preventDefault();
+    onSelectSettlement(filteredSettlements[0]);
+  };
 
   return (
     <main className="max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
@@ -67,6 +92,7 @@ export const LocationSearchPage: React.FC<LocationSearchPageProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               placeholder="Search for an area or settlement in Likoma District..."
               aria-label="Search for an area or settlement in Likoma District"
               className="w-full pl-10 pr-9 py-2.5 text-sm text-[#263445] placeholder:text-[#718096] bg-[#F5F7FA] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2878B5] focus:bg-white transition-colors"

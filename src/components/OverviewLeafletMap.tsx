@@ -31,6 +31,15 @@ const AERIAL_BOUNDS: L.LatLngBoundsExpression = [
   [0, 0],
   [900, 1600],
 ];
+const SEARCH_ZOOM_PERCENT = 75;
+const AERIAL_MIN_ZOOM = -1;
+const AERIAL_MAX_ZOOM = 3;
+const GEOGRAPHIC_MIN_ZOOM = 10;
+const GEOGRAPHIC_MAX_ZOOM = 17;
+
+function getSearchZoom(minZoom: number, maxZoom: number): number {
+  return minZoom + ((maxZoom - minZoom) * SEARCH_ZOOM_PERCENT) / 100;
+}
 
 interface MapControllerProps {
   basemapMode: BasemapMode;
@@ -44,6 +53,8 @@ const OverviewMapController: React.FC<MapControllerProps> = ({
   resetSignal,
 }) => {
   const map = useMap();
+  const previousSelectedId = useRef(selectedSettlement.id);
+  const previousBasemapMode = useRef(basemapMode);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,12 +69,31 @@ const OverviewMapController: React.FC<MapControllerProps> = ({
   }, [map, basemapMode, resetSignal]);
 
   useEffect(() => {
-    if (basemapMode === 'geographic') {
-      map.panTo(
-        [selectedSettlement.coordinates.lat, selectedSettlement.coordinates.lng],
-        { animate: true }
-      );
-    }
+    const selectionChanged =
+      previousSelectedId.current !== selectedSettlement.id;
+    const basemapChanged = previousBasemapMode.current !== basemapMode;
+
+    previousSelectedId.current = selectedSettlement.id;
+    previousBasemapMode.current = basemapMode;
+
+    if (!selectionChanged && !basemapChanged) return;
+
+    const timer = setTimeout(() => {
+      if (basemapMode === 'geographic') {
+        map.setView(
+          [selectedSettlement.coordinates.lat, selectedSettlement.coordinates.lng],
+          getSearchZoom(GEOGRAPHIC_MIN_ZOOM, GEOGRAPHIC_MAX_ZOOM),
+          { animate: true }
+        );
+      } else {
+        map.setView(
+          selectedSettlement.overviewPos,
+          getSearchZoom(AERIAL_MIN_ZOOM, AERIAL_MAX_ZOOM),
+          { animate: true }
+        );
+      }
+    }, 50);
+    return () => clearTimeout(timer);
   }, [map, basemapMode, selectedSettlement]);
 
   return null;
@@ -267,8 +297,8 @@ export const OverviewLeafletMap: React.FC<OverviewLeafletMapProps> = ({
               crs={L.CRS.Simple}
               center={[450, 800]}
               zoom={-0.3}
-              minZoom={-1}
-              maxZoom={2}
+              minZoom={AERIAL_MIN_ZOOM}
+              maxZoom={AERIAL_MAX_ZOOM}
               zoomSnap={0.25}
               zoomControl={false}
               attributionControl={false}
@@ -326,8 +356,8 @@ export const OverviewLeafletMap: React.FC<OverviewLeafletMapProps> = ({
             key="overview-geographic"
             center={[-12.05, 34.68]}
             zoom={12}
-            minZoom={10}
-            maxZoom={17}
+            minZoom={GEOGRAPHIC_MIN_ZOOM}
+            maxZoom={GEOGRAPHIC_MAX_ZOOM}
             zoomControl={false}
             ref={mapRef}
             className="h-full w-full"
