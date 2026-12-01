@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+geoalchemy2
+geopandas
+shapely
+rasterio
+pyproj
+numpy
+pandas
+scipy
+python-dotenv

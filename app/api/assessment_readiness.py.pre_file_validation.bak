@@ -1,0 +1,88 @@
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import inspect
+from sqlalchemy.orm import Session
+
+from app.database import SessionLocal
+from app.models.administrative_boundary import AdministrativeBoundary
+from app.models.environmental_layer import EnvironmentalLayer
+
+router = APIRouter(
+    prefix="/api/assessment-readiness",
+    tags=["Assessment Readiness"],
+)
+
+REQUIRED_FACTORS = {
+    "rainfall_runoff": ["elevation", "slope", "rainfall", "hydrology", "land_cover", "soil"],
+    "lake_shore_inundation": ["elevation", "rainfall", "shoreline", "land_cover"],
+}
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.get("")
+def check_assessment_readiness(
+    boundary_id: int | None = Query(default=None, gt=0),
+    hazard_type: str = Query(
+        default="rainfall_runoff",
+        pattern="^(rainfall_runoff|lake_shore_inundation)$",
+    ),
+    db: Session = Depends(get_db),
+):
+    boundary_query = db.query(AdministrativeBoundary)
+
+    if boundary_id is not None:
+        boundary = db.get(AdministrativeBoundary, boundary_id)
+        if boundary is None:
+            raise HTTPException(status_code=404, detail="Administrative boundary not found")
+        boundaries = [boundary]
+    else:
+        boundaries = boundary_query.order_by(AdministrativeBoundary.id).all()
+
+    layers = db.query(EnvironmentalLayer).all()
+    required = REQUIRED_FACTORS[hazard_type]
+
+    validated_factors = set()
+    layer_report = []
+
+    for layer in layers:
+        factor = str(getattr(layer, "factor_type", "") or "").lower()
+        status = str(getattr(layer, "processing_status", "") or "").lower()
+
+        layer_report.append({
+            "id": layer.id,
+            "layer_name": getattr(layer, "layer_name", None),
+            "factor_type": factor,
+            "status": status,
+        })
+
+        if status == "validated" and factor in required:
+            validated_factors.add(factor)
+
+    missing = [factor for factor in required if factor not in validated_factors]
+    boundary_ready = bool(boundaries) and all(
+        bool(getattr(boundary, "is_verified", False))
+        for boundary in boundaries
+    )
+
+    return {
+        "hazard_type": hazard_type,
+        "boundary_count": len(boundaries),
+        "boundaries_verified": boundary_ready,
+        "required_factors": required,
+        "validated_factors_available": sorted(validated_factors),
+        "missing_validated_factors": missing,
+        "environmental_layers": layer_report,
+        "ready_for_assessment": boundary_ready and not missing,
+        "limitations": [
+            "This endpoint checks prerequisites only; it does not calculate flood risk.",
+            "Layer status alone does not prove data quality, geographic coverage, or suitability.",
+            "Required factors must be confirmed against the actual dataset and chosen methodology.",
+            "No flood-risk result is produced when prerequisites are missing.",
+        ],
+    }

@@ -1,0 +1,30 @@
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+!.env.example
+
+# GIS temporary files
+*.aux.xml
+*.ovr
+*.lock
+
+# Generated outputs
+outputs/*
+!outputs/**/
+!outputs/**/.gitkeep
+
+# Supplied source datasets
+data/*
+!data/**/
+!data/**/.gitkeep
+
+# Development tools
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
